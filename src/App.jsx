@@ -1,21 +1,107 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useGeolocation } from './hooks/useGeolocation';
+import { usePeerConnection } from './hooks/usePeerConnection';
 import { MapView } from './components/MapView';
 import { LocationDashboard } from './components/LocationDashboard';
 import './index.css';
 
 function App() {
-  const { location, error, isTracking, startTracking, stopTracking } = useGeolocation();
+  const { location, error: geoError, isTracking, startTracking, stopTracking } = useGeolocation();
+  
+  const [role, setRole] = useState(null); // 'driver' or 'student'
+  const [codeInput, setCodeInput] = useState('');
+  const [activeCode, setActiveCode] = useState(null);
+
+  const { peerId, connectionStatus, remoteLocation, sendLocation, peerError } = usePeerConnection(role, activeCode);
+
+  // Send our location to the peer whenever it updates
+  useEffect(() => {
+    if (location.latitude && location.longitude && connectionStatus === 'connected') {
+      sendLocation(location);
+    }
+  }, [location, sendLocation, connectionStatus]);
+
+  const handleSelectRole = (selectedRole) => {
+    setRole(selectedRole);
+    if (selectedRole === 'driver') {
+      startTracking();
+    }
+  };
+
+  const handleConnect = () => {
+    if (codeInput.trim().length > 0) {
+      setActiveCode(codeInput.trim().toUpperCase());
+      startTracking();
+    }
+  };
+
+  if (!role) {
+    return (
+      <div className="app-container role-selection">
+        <div className="glass-panel role-card">
+          <h1>Bus Tracking System</h1>
+          <p>Please select your role to continue:</p>
+          <div className="role-buttons">
+            <button className="action-btn driver-btn" onClick={() => handleSelectRole('driver')}>
+              I am a Driver
+            </button>
+            <button className="action-btn student-btn" onClick={() => handleSelectRole('student')}>
+              I am a Student
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (role === 'student' && !activeCode && connectionStatus === 'disconnected') {
+    return (
+      <div className="app-container role-selection">
+        <div className="glass-panel role-card">
+          <h2>Enter Tracking Code</h2>
+          <p>Please enter the code provided by the driver:</p>
+          <input 
+            type="text" 
+            className="code-input"
+            placeholder="e.g. A1B2C3" 
+            value={codeInput}
+            onChange={(e) => setCodeInput(e.target.value)}
+          />
+          <button className="action-btn" onClick={handleConnect} disabled={!codeInput.trim()}>
+            Connect and Track
+          </button>
+          <button className="action-btn secondary" onClick={() => setRole(null)}>
+            Back
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="app-container">
-      <MapView location={location} isTracking={isTracking} />
+      <MapView 
+        location={location} 
+        remoteLocation={remoteLocation}
+        isTracking={isTracking} 
+        role={role}
+      />
       <LocationDashboard
         location={location}
+        role={role}
+        peerId={peerId}
+        connectionStatus={connectionStatus}
+        remoteLocation={remoteLocation}
         isTracking={isTracking}
-        error={error}
+        error={geoError || peerError}
         onStart={startTracking}
         onStop={stopTracking}
+        onResetRole={() => {
+          stopTracking();
+          setRole(null);
+          setActiveCode(null);
+          setCodeInput('');
+        }}
       />
     </div>
   );

@@ -1,60 +1,82 @@
 import React from 'react';
 
-export const LocationDashboard = ({ location, isTracking, error, onStart, onStop }) => {
+export const LocationDashboard = ({ location, role, peerId, connectionStatus, remoteLocation, isTracking, error, onStart, onStop, onResetRole }) => {
   const { latitude, longitude, accuracy, speed } = location;
 
   return (
     <div className="dashboard-overlay glass-panel">
-      <div className="dashboard-header">
-        <h2 className="dashboard-title">Live Tracking</h2>
+      <div className="dashboard-header mb-4">
+        <h2 className="dashboard-title">
+          {role === 'driver' ? 'Driver Dashboard' : 'Student Dashboard'}
+        </h2>
         <div className="status-indicator">
           <div className={`status-dot ${isTracking ? 'active' : ''}`}></div>
-          {isTracking ? 'Active' : 'Offline'}
+          {isTracking ? 'Tracking' : 'Offline'}
         </div>
       </div>
 
+      {role === 'driver' && (
+        <div className="code-display mb-4">
+          <span className="code-label">Share this code with students:</span>
+          <strong className="code-value">{peerId || 'GENERATING...'}</strong>
+        </div>
+      )}
+
+      {role && (
+        <div className={`connection-status mb-4 status-${connectionStatus}`}>
+          {connectionStatus === 'connected' ? 'Connected to peer' 
+          : connectionStatus === 'connecting' ? 'Connecting to peer...' 
+          : role === 'driver' ? 'Waiting for students...' : 'Disconnected'}
+        </div>
+      )}
+
       {error && (
-        <div className="glass-panel" style={{ padding: '12px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#fca5a5', fontSize: '0.875rem' }}>
+        <div className="error-card mb-4">
           {error}
         </div>
       )}
 
-      <div className="metrics-grid">
+      <div className="metrics-grid mb-4">
         <div className="metric-card">
-          <span className="metric-label">Latitude</span>
+          <span className="metric-label">My Lat</span>
           <span className="metric-value">
-            {latitude ? latitude.toFixed(6) : '--'}
+            {latitude ? latitude.toFixed(5) : '--'}
           </span>
         </div>
         <div className="metric-card">
-          <span className="metric-label">Longitude</span>
+          <span className="metric-label">My Lng</span>
           <span className="metric-value">
-            {longitude ? longitude.toFixed(6) : '--'}
+            {longitude ? longitude.toFixed(5) : '--'}
           </span>
         </div>
         <div className="metric-card">
-          <span className="metric-label">Accuracy</span>
+          <span className="metric-label">Peer Lat</span>
           <span className="metric-value">
-            {accuracy ? Math.round(accuracy) : '--'} <span className="metric-unit">m</span>
+            {remoteLocation?.latitude ? remoteLocation.latitude.toFixed(5) : '--'}
           </span>
         </div>
         <div className="metric-card">
-          <span className="metric-label">Speed</span>
+          <span className="metric-label">Peer Lng</span>
           <span className="metric-value">
-            {speed ? (speed * 3.6).toFixed(1) : '0'} <span className="metric-unit">km/h</span>
+            {remoteLocation?.longitude ? remoteLocation.longitude.toFixed(5) : '--'}
           </span>
         </div>
       </div>
 
-      {!isTracking ? (
-        <button className="action-btn" onClick={onStart}>
-          Start Tracking
+      <div className="dashboard-actions">
+        {!isTracking ? (
+          <button className="action-btn w-full" onClick={onStart}>
+            Resume Tracking
+          </button>
+        ) : (
+          <button className="action-btn stop w-full" onClick={onStop}>
+            Pause Tracking
+          </button>
+        )}
+        <button className="action-btn secondary w-full mt-2" onClick={onResetRole}>
+          Exit
         </button>
-      ) : (
-        <button className="action-btn stop" onClick={onStop}>
-          Stop Tracking
-        </button>
-      )}
+      </div>
     </div>
   );
 };
