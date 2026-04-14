@@ -31,18 +31,18 @@ export const StudentScreen = ({ onBack }) => {
           <h2 className="role-title" style={{ fontSize: '2rem' }}>Enter Bus Code</h2>
           <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>Ask your driver for the 6-character broadcast code.</p>
           <form onSubmit={handleJoin} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', width: '100%' }}>
-            <input 
-              type="text" 
+            <input
+              type="text"
               className="code-input"
-              value={inputCode} 
-              onChange={(e) => setInputCode(e.target.value)} 
+              value={inputCode}
+              onChange={(e) => setInputCode(e.target.value)}
               placeholder="XXXXXX"
               maxLength={6}
               autoFocus
             />
             <div style={{ display: 'flex', gap: '1rem', width: '100%', justifyContent: 'center' }}>
               <button type="button" className="action-btn stop" onClick={onBack} style={{ flex: 1, padding: '12px' }}>Back</button>
-              <button type="submit" className="action-btn" style={{ flex: 1, padding: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>Join <ArrowRight size={20}/></button>
+              <button type="submit" className="action-btn" style={{ flex: 1, padding: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>Join <ArrowRight size={20} /></button>
             </div>
           </form>
         </div>
@@ -52,11 +52,11 @@ export const StudentScreen = ({ onBack }) => {
 
   return (
     <>
-      <MapView 
-        location={location} 
-        isTracking={isTracking} 
-        driverLocation={peerLocation} 
-        studentLocation={location} 
+      <MapView
+        location={location}
+        isTracking={isTracking}
+        driverLocation={peerLocation}
+        studentLocation={location}
       />
       <LocationDashboard
         role="student"

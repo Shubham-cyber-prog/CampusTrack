@@ -2,16 +2,71 @@ import React, { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'leaflet-routing-machine';
 
-// Component to handle dynamic recentering
+// Component to securely trace the geographic road paths entirely using the free OSRM backend
+const RoutingMachine = ({ driverLocation, studentLocation }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!map || !driverLocation?.latitude || !studentLocation?.latitude) return;
+
+    const routingControl = L.Routing.control({
+      waypoints: [
+        L.latLng(driverLocation.latitude, driverLocation.longitude),
+        L.latLng(studentLocation.latitude, studentLocation.longitude)
+      ],
+      routeWhileDragging: false,
+      addWaypoints: false,
+      fitSelectedRoutes: false,
+      showAlternatives: false,
+      show: false, // Hides the annoying turn-by-turn text box
+      lineOptions: {
+        styles: [{ color: '#3b82f6', weight: 5, opacity: 0.8 }]
+      },
+      createMarker: () => null // We handle our own markers via custom-user-marker
+    }).addTo(map);
+
+    return () => {
+      try {
+        if (map && routingControl && map.hasLayer(routingControl)) {
+          map.removeControl(routingControl);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+  }, [map, driverLocation?.latitude, driverLocation?.longitude, studentLocation?.latitude, studentLocation?.longitude]);
+
+  return null;
+};
+
+// Fixes center aggressively dragging map
 const MapController = ({ center }) => {
   const map = useMap();
   useEffect(() => {
+    // Only center strictly if we establish valid connection for the first time
     if (center && center[0] && center[1]) {
-      map.setView(center, map.getZoom(), { animate: true, duration: 1 });
+      map.setView(center, 15, { animate: true, duration: 1.5 });
     }
-  }, [center, map]);
+  }, []); // Run on mount only allowing users to drag afterwards
+
   return null;
+};
+
+// Button component inside map
+const RecenterButton = ({ center }) => {
+  const map = useMap();
+  return (
+    <button 
+      style={{ position: 'absolute', bottom: '30px', left: '20px', zIndex: 1000, padding: '12px', borderRadius: '12px', background: 'var(--accent-color)', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: 'var(--glass-shadow)', fontWeight: 'bold' }}
+      onClick={() => {
+        if (center[0] !== 0) map.setView(center, 15, { animate: true });
+      }}
+    >
+      Recenter
+    </button>
+  );
 };
 
 const driverIcon = L.divIcon({
@@ -40,24 +95,11 @@ export const MapView = ({ location, isTracking, driverLocation, studentLocation 
     ? [location.latitude, location.longitude] 
     : defaultCenter;
     
-  const isLightMode = document.body.classList.contains('light');
-  const tileUrl = isLightMode 
-    ? "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-    : "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-
   const hasBoth = driverLocation?.latitude && studentLocation?.latitude;
-  const polylinePositions = hasBoth ? [
-    [driverLocation.latitude, driverLocation.longitude],
-    [studentLocation.latitude, studentLocation.longitude]
-  ] : [];
-
-  // Wait for valid default center before rendering MapContainer to avoid Leaflet errors on init
-  if (mapCenter[0] === 0 && mapCenter[1] === 0 && isTracking) {
-      // It's fine to render 0,0 temporarily
-  }
-
+  
   return (
     <div style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}>
+      {/* We lock firmly into dark theme tileset */}
       <MapContainer 
         center={mapCenter} 
         zoom={15} 
@@ -66,7 +108,7 @@ export const MapView = ({ location, isTracking, driverLocation, studentLocation 
       >
         <TileLayer
           attribution='&copy; CARTO'
-          url={tileUrl}
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
         
         {driverLocation?.latitude && (
@@ -78,13 +120,11 @@ export const MapView = ({ location, isTracking, driverLocation, studentLocation 
         )}
 
         {hasBoth && (
-          <Polyline 
-            positions={polylinePositions} 
-            pathOptions={{ color: '#3b82f6', weight: 4, dashArray: '8 8' }} 
-          />
+          <RoutingMachine driverLocation={driverLocation} studentLocation={studentLocation} />
         )}
 
         {isTracking && <MapController center={mapCenter} />}
+        {isTracking && <RecenterButton center={mapCenter} />}
       </MapContainer>
     </div>
   );
