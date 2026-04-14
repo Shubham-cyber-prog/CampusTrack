@@ -21,6 +21,8 @@ function App() {
     }
   }, [location, sendLocation, connectionStatus]);
 
+  const [routeDistance, setRouteDistance] = useState(null);
+
   const handleSelectRole = (selectedRole) => {
     setRole(selectedRole);
     if (selectedRole === 'driver') {
@@ -85,6 +87,7 @@ function App() {
         remoteLocation={remoteLocation}
         isTracking={isTracking} 
         role={role}
+        onRouteDistance={setRouteDistance}
       />
       <LocationDashboard
         location={location}
@@ -94,6 +97,7 @@ function App() {
         remoteLocation={remoteLocation}
         isTracking={isTracking}
         error={geoError || peerError}
+        routeDistance={routeDistance}
         onStart={startTracking}
         onStop={stopTracking}
         onResetRole={() => {
@@ -101,6 +105,7 @@ function App() {
           setRole(null);
           setActiveCode(null);
           setCodeInput('');
+          setRouteDistance(null);
         }}
       />
     </div>

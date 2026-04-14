@@ -39,13 +39,14 @@ const MapController = ({ localLocation, remoteLocation }) => {
   return null;
 };
 
-export const MapView = ({ location, remoteLocation, isTracking, role }) => {
+export const MapView = ({ location, remoteLocation, isTracking, role, onRouteDistance }) => {
   const [routePositions, setRoutePositions] = useState([]);
 
   // Fetch route from OSRM when both locations are available
   useEffect(() => {
     if (!location?.latitude || !remoteLocation?.latitude) {
       setRoutePositions([]);
+      if (onRouteDistance) onRouteDistance(null);
       return;
     }
 
@@ -62,6 +63,9 @@ export const MapView = ({ location, remoteLocation, isTracking, role }) => {
           // Leaflet expects [lat, lng], but GeoJSON uses [lng, lat]
           const latLngs = coordinates.map(coord => [coord[1], coord[0]]);
           setRoutePositions(latLngs);
+          if (onRouteDistance) {
+            onRouteDistance(data.routes[0].distance);
+          }
         }
       } catch (error) {
         console.error("Failed to fetch route:", error);
@@ -72,7 +76,7 @@ export const MapView = ({ location, remoteLocation, isTracking, role }) => {
     fetchRoute(); // Fetch immediately on load/change
 
     return () => clearInterval(intervalId);
-  }, [location?.latitude, location?.longitude, remoteLocation?.latitude, remoteLocation?.longitude]);
+  }, [location?.latitude, location?.longitude, remoteLocation?.latitude, remoteLocation?.longitude, onRouteDistance]);
 
   const defaultCenter = [0, 0]; // Default location
   const mapCenter = location?.latitude && location?.longitude 

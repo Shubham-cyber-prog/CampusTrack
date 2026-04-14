@@ -1,7 +1,24 @@
 import React from 'react';
 
-export const LocationDashboard = ({ location, role, peerId, connectionStatus, remoteLocation, isTracking, error, onStart, onStop, onResetRole }) => {
+export const LocationDashboard = ({ location, role, peerId, connectionStatus, remoteLocation, isTracking, error, routeDistance, onStart, onStop, onResetRole }) => {
   const { latitude, longitude, accuracy, speed } = location;
+
+  const getDistanceFromLatLonInMeters = (lat1, lon1, lat2, lon2) => {
+    if (!lat1 || !lon1 || !lat2 || !lon2) return null;
+    const R = 6371e3; // Radius of the earth in m
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLon = (lon2 - lon1) * (Math.PI / 180);
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * 
+      Math.sin(dLon/2) * Math.sin(dLon/2); 
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+    return R * c; 
+  };
+
+  const straightLineDistance = getDistanceFromLatLonInMeters(latitude, longitude, remoteLocation?.latitude, remoteLocation?.longitude);
+  const activeDistance = routeDistance !== null && routeDistance !== undefined ? routeDistance : straightLineDistance;
+  const displayDistance = activeDistance !== null ? Math.round(activeDistance).toLocaleString() : '--';
 
   return (
     <div className="dashboard-overlay glass-panel">
@@ -38,27 +55,15 @@ export const LocationDashboard = ({ location, role, peerId, connectionStatus, re
 
       <div className="metrics-grid mb-4">
         <div className="metric-card">
-          <span className="metric-label">My Lat</span>
+          <span className="metric-label">Distance</span>
           <span className="metric-value">
-            {latitude ? latitude.toFixed(5) : '--'}
+            {displayDistance} <span className="metric-unit">{displayDistance !== '--' ? 'm' : ''}</span>
           </span>
         </div>
         <div className="metric-card">
-          <span className="metric-label">My Lng</span>
+          <span className="metric-label">Speed</span>
           <span className="metric-value">
-            {longitude ? longitude.toFixed(5) : '--'}
-          </span>
-        </div>
-        <div className="metric-card">
-          <span className="metric-label">Peer Lat</span>
-          <span className="metric-value">
-            {remoteLocation?.latitude ? remoteLocation.latitude.toFixed(5) : '--'}
-          </span>
-        </div>
-        <div className="metric-card">
-          <span className="metric-label">Peer Lng</span>
-          <span className="metric-value">
-            {remoteLocation?.longitude ? remoteLocation.longitude.toFixed(5) : '--'}
+            {speed !== null && speed !== undefined && speed > 0 ? (speed * 3.6).toFixed(1) : '0.0'} <span className="metric-unit">km/h</span>
           </span>
         </div>
       </div>
