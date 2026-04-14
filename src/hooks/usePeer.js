@@ -13,13 +13,22 @@ export const usePeer = (role, initialCode = null) => {
     // Only initialize Peer when we have a clear role.
     if (!role) return;
 
+    const peerConfig = {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:global.stun.twilio.com:3478' }
+        ]
+      }
+    };
+
     let peer;
     if (role === 'driver') {
       const randomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
       setCode(randomCode);
-      peer = new Peer(randomCode); // Create peer with specific ID
+      peer = new Peer(randomCode, peerConfig); // Create peer with specific ID and STUN
     } else if (role === 'student') {
-      peer = new Peer(); // Random ID for student
+      peer = new Peer(undefined, peerConfig); // Random ID for student with STUN
     }
 
     if (!peer) return;
