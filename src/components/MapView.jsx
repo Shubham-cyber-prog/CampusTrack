@@ -11,21 +11,33 @@ const RoutingMachine = ({ driverLocation, studentLocation }) => {
   useEffect(() => {
     if (!map || !driverLocation?.latitude || !studentLocation?.latitude) return;
 
-    const routingControl = L.Routing.control({
-      waypoints: [
-        L.latLng(driverLocation.latitude, driverLocation.longitude),
-        L.latLng(studentLocation.latitude, studentLocation.longitude)
-      ],
-      routeWhileDragging: false,
-      addWaypoints: false,
-      fitSelectedRoutes: false,
-      showAlternatives: false,
-      show: false, // Hides the annoying turn-by-turn text box
-      lineOptions: {
-        styles: [{ color: '#3b82f6', weight: 5, opacity: 0.8 }]
-      },
-      createMarker: () => null // We handle our own markers via custom-user-marker
-    }).addTo(map);
+    // Safety check to ensure the routing plugin injected itself properly without wiping out React
+    if (typeof L === 'undefined' || !L.Routing || !L.Routing.control) {
+        console.warn("Leaflet routing machine skipped (Not loaded in window). Falling back gracefully.");
+        return;
+    }
+
+    let routingControl = null;
+
+    try {
+      routingControl = L.Routing.control({
+        waypoints: [
+          L.latLng(driverLocation.latitude, driverLocation.longitude),
+          L.latLng(studentLocation.latitude, studentLocation.longitude)
+        ],
+        routeWhileDragging: false,
+        addWaypoints: false,
+        fitSelectedRoutes: false,
+        showAlternatives: false,
+        show: false, // Hides the annoying turn-by-turn text box
+        lineOptions: {
+          styles: [{ color: '#3b82f6', weight: 5, opacity: 0.8 }]
+        },
+        createMarker: () => null // We handle our own markers via custom-user-marker
+      }).addTo(map);
+    } catch (e) {
+      console.error("OSRM Routing failed:", e);
+    }
 
     return () => {
       try {
@@ -33,7 +45,7 @@ const RoutingMachine = ({ driverLocation, studentLocation }) => {
           map.removeControl(routingControl);
         }
       } catch (e) {
-        console.error(e);
+        console.error("Cleanup routing error:", e);
       }
     };
   }, [map, driverLocation?.latitude, driverLocation?.longitude, studentLocation?.latitude, studentLocation?.longitude]);
