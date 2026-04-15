@@ -1,17 +1,42 @@
-# React + Vite
+# 🚍 CampusTrack — Smart Campus Bus Tracking System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## 📌 Overview
+**CampusTrack** is a smart, web-based campus transportation platform that helps students and drivers with **real-time bus tracking**, **accurate ETA prediction**, and **quick communication**—making daily commuting safer, faster, and more reliable.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ Key Features
+- 📍 **Live Bus Tracking** — See buses moving in real-time on an interactive map  
+- ⏱️ **Smart ETA Prediction** — Get near-accurate arrival estimates for each stop  
+- 💬 **Student ↔ Driver Messaging** — Send quick messages like *“Wait 2 minutes”*  
+- 🚨 **SOS Emergency Alert** — One-tap emergency alert for safety situations  
+- 👥 **Crowd / Occupancy Status** — View bus status: *Empty / Medium / Full*  
+- 🔔 **Smart Notifications** — Alerts for arrival, delays, and route updates  
+- 🎮 **Gamification Panel** — Earn points and rewards for regular usage  
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🛠️ Tech Stack
+- **Frontend:** React.js, HTML, CSS, JavaScript  
+- **Backend:** Node.js, Express.js  
+- **Real-Time:** Socket.io  
+- **Maps & Location:** Google Maps API  
+- **Deployment:** Netlify  
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-# CampusTrack
+## 🌐 Live Demo
+👉 https://campustracks.netlify.app/
+
+---
+
+## 📸 Screenshots
+> 
+
+---
+
+## ⚙️ Installation & Setup
+
+### 1) Clone the repository
+```bash
+git clone https://github.com/Shubham-cyber-prog/CampusTrack.git
